@@ -1,0 +1,16 @@
+# Ignore node_modules in client and server folders
+client/node_modules/
+server/node_modules/
+
+# Optional: Ignore environment files
+.env
+
+# Optional: Ignore build/dist folders
+client/dist/
+client/build/
+server/dist/
+server/build/
+
+# Optional: OS generated files
+.DS_Store
+Thumbs.db

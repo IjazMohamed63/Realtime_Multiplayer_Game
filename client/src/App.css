@@ -1,0 +1,180 @@
+/* Container and layout */
+.app-container {
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 0 15px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #222;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.drawer-word {
+  font-weight: 700;
+  color: #d35400;
+  margin-left: 10px;
+  font-size: 1.2rem;
+}
+
+.waiting-msg {
+  font-size: 1.1rem;
+  color: #555;
+}
+
+.main-layout {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* Canvas */
+canvas.canvas {
+  flex-shrink: 0;
+  width: 700px;
+  height: 500px;
+  border: 3px solid #333;
+  border-radius: 8px;
+  background-color: white;
+  cursor: crosshair;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.1);
+}
+
+canvas.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  height: 500px;
+  overflow: hidden;
+}
+
+.players, .chat {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.1);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.players ul, .messages-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 10px 0 0 0;
+  flex-grow: 1;
+  overflow-y: auto;
+  max-height: 200px;
+}
+
+.players li {
+  padding: 5px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.players li.you {
+  font-weight: 600;
+  color: #2980b9;
+}
+
+.chat {
+  flex-grow: 1;
+}
+
+.messages-list li {
+  margin-bottom: 6px;
+  line-height: 1.3;
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.guess-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.guess-form input {
+  flex-grow: 1;
+  padding: 8px 12px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.guess-form input:focus {
+  border-color: #2980b9;
+}
+
+.guess-form button {
+  padding: 8px 20px;
+  font-size: 1rem;
+  background-color: #2980b9;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.guess-form button:hover {
+  background-color: #3498db;
+}
+
+.waiting-guess {
+  font-style: italic;
+  color: #888;
+  margin-top: 10px;
+}
+
+/* Username prompt */
+.username-prompt {
+  max-width: 400px;
+  margin: 80px auto;
+  text-align: center;
+  background: white;
+  padding: 30px 25px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.username-prompt input {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  transition: border-color 0.3s ease;
+}
+
+.username-prompt input:focus {
+  border-color: #2980b9;
+  outline: none;
+}
+
+.username-prompt button {
+  padding: 12px 25px;
+  font-size: 1.2rem;
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.username-prompt button:hover {
+  background-color: #3498db;
+}
