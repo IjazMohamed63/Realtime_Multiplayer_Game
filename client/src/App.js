@@ -1,22 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
-import './App.css';
+import React, { useEffect, useRef, useState } from "react";
+import { io } from "socket.io-client";
+import "./App.css";
 
-const socket = io('http://localhost:5000');
+const socket = io("http://localhost:5000");
 
 function App() {
-  const [username, setUsername] = useState('');
+  const [username, setUsername] = useState("");
   const [hasJoined, setHasJoined] = useState(false);
 
   const [players, setPlayers] = useState([]);
   const [scores, setScores] = useState({});
-  const [drawerName, setDrawerName] = useState('');
+  const [drawerName, setDrawerName] = useState("");
   const [isDrawer, setIsDrawer] = useState(false);
 
   const [messages, setMessages] = useState([]);
-  const [guessInput, setGuessInput] = useState('');
+  const [guessInput, setGuessInput] = useState("");
 
-  const [wordToDraw, setWordToDraw] = useState('');
+  const [wordToDraw, setWordToDraw] = useState("");
   const [waiting, setWaiting] = useState(true);
 
   const canvasRef = useRef(null);
@@ -26,7 +26,7 @@ function App() {
   // Join game with username
   const sendUsername = () => {
     if (username.trim()) {
-      socket.emit('setUsername', username.trim());
+      socket.emit("setUsername", username.trim());
       setHasJoined(true);
     }
   };
@@ -35,29 +35,37 @@ function App() {
   useEffect(() => {
     if (!hasJoined) return;
 
-    socket.on('gameState', ({ players, scores, drawerId, drawerName, word, waiting }) => {
-      setPlayers(players);
-      setScores(scores);
-      setDrawerName(drawerName);
-      setIsDrawer(socket.id === drawerId);
-      setWaiting(waiting);
-      setWordToDraw(socket.id === drawerId ? word : '');
-    });
+    socket.on(
+      "gameState",
+      ({ players, scores, drawerId, drawerName, word, waiting }) => {
+        setPlayers(players);
+        setScores(scores);
+        setDrawerName(drawerName);
+        setIsDrawer(socket.id === drawerId);
+        setWaiting(waiting);
+        setWordToDraw(socket.id === drawerId ? word : "");
+      },
+    );
 
-    socket.on('message', (msg) => {
+    socket.on("message", (msg) => {
       setMessages((prev) => [...prev, msg]);
     });
 
-    socket.on('clearCanvas', () => {
+    socket.on("clearCanvas", () => {
       if (ctxRef.current) {
-        ctxRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        ctxRef.current.clearRect(
+          0,
+          0,
+          canvasRef.current.width,
+          canvasRef.current.height,
+        );
       }
     });
 
     return () => {
-      socket.off('gameState');
-      socket.off('message');
-      socket.off('clearCanvas');
+      socket.off("gameState");
+      socket.off("message");
+      socket.off("clearCanvas");
     };
   }, [hasJoined]);
 
@@ -67,51 +75,90 @@ function App() {
     const canvas = canvasRef.current;
     canvas.width = 700;
     canvas.height = 500;
-    const ctx = canvas.getContext('2d');
-    ctx.lineCap = 'round';
+    const ctx = canvas.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = "#000";
     ctxRef.current = ctx;
   }, [hasJoined]);
 
-  // Drawing handlers
-  const startDrawing = (e) => {
-    if (!isDrawer) return;
-    drawing.current = true;
-    draw(e);
-  };
-  const finishDrawing = () => {
-    drawing.current = false;
-    ctxRef.current.beginPath();
-  };
-  const draw = (e) => {
-    if (!drawing.current || !isDrawer) return;
+  // Convert browser coordinates to the canvas's intrinsic 700x500 coordinates.
+  const getCanvasPoint = (event) => {
     const canvas = canvasRef.current;
     const rect = canvas.getBoundingClientRect();
 
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    return {
+      x: (event.clientX - rect.left) * (canvas.width / rect.width),
+      y: (event.clientY - rect.top) * (canvas.height / rect.height),
+    };
+  };
 
-    ctxRef.current.lineTo(x, y);
+  // Drawing handlers
+  const startDrawing = (event) => {
+    if (!isDrawer) return;
+
+    if (event.pointerId !== undefined) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
+    drawing.current = true;
+    draw(event, true);
+  };
+
+  const finishDrawing = (event) => {
+    if (!drawing.current) return;
+
+    drawing.current = false;
+    ctxRef.current.beginPath();
+
+    if (
+      event?.pointerId !== undefined &&
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const draw = (event, start = false) => {
+    if (!drawing.current || !isDrawer) return;
+
+    const { x, y } = getCanvasPoint(event);
+
+    if (start) {
+      ctxRef.current.beginPath();
+      ctxRef.current.moveTo(x, y);
+      ctxRef.current.lineTo(x, y);
+    } else {
+      ctxRef.current.lineTo(x, y);
+    }
+
     ctxRef.current.stroke();
     ctxRef.current.beginPath();
     ctxRef.current.moveTo(x, y);
 
-    socket.emit('drawing', { x, y });
+    socket.emit("drawing", { x, y, start });
   };
 
   // Receive drawing
   useEffect(() => {
-    socket.on('drawing', ({ x, y }) => {
+    socket.on("drawing", ({ x, y, start }) => {
       if (isDrawer || !ctxRef.current) return;
-      ctxRef.current.lineTo(x, y);
+
+      if (start) {
+        ctxRef.current.beginPath();
+        ctxRef.current.moveTo(x, y);
+      } else {
+        ctxRef.current.lineTo(x, y);
+      }
+
       ctxRef.current.stroke();
       ctxRef.current.beginPath();
       ctxRef.current.moveTo(x, y);
     });
 
     return () => {
-      socket.off('drawing');
+      socket.off("drawing");
     };
   }, [isDrawer]);
 
@@ -119,8 +166,8 @@ function App() {
   const sendGuess = (e) => {
     e.preventDefault();
     if (!guessInput.trim()) return;
-    socket.emit('guess', guessInput.trim());
-    setGuessInput('');
+    socket.emit("guess", guessInput.trim());
+    setGuessInput("");
   };
 
   // --------------------------
@@ -132,7 +179,7 @@ function App() {
       <input
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && sendUsername()}
+        onKeyDown={(e) => e.key === "Enter" && sendUsername()}
         placeholder="Your name"
         autoFocus
       />
@@ -149,7 +196,10 @@ function App() {
             <p>
               Drawer: <strong>{drawerName}</strong>
               {isDrawer && wordToDraw && (
-                <span className="drawer-word"> — Your word: <em>{wordToDraw}</em></span>
+                <span className="drawer-word">
+                  {" "}
+                  — Your word: <em>{wordToDraw}</em>
+                </span>
               )}
             </p>
           )}
@@ -159,11 +209,14 @@ function App() {
       <main className="main-layout">
         <canvas
           ref={canvasRef}
-          className={`canvas ${!isDrawer ? 'disabled' : ''}`}
-          onMouseDown={startDrawing}
-          onMouseUp={finishDrawing}
-          onMouseMove={draw}
-          onMouseLeave={finishDrawing}
+          className={`canvas ${!isDrawer ? "disabled" : ""}`}
+          onPointerDown={startDrawing}
+          onPointerUp={finishDrawing}
+          onPointerMove={draw}
+          onPointerCancel={finishDrawing}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") finishDrawing(event);
+          }}
         />
 
         <aside className="sidebar">
@@ -171,8 +224,9 @@ function App() {
             <h3>Players & Scores</h3>
             <ul>
               {players.map((p) => (
-                <li key={p.id} className={p.id === socket.id ? 'you' : ''}>
-                  {p.name} — {scores[p.id] || 0} pts {p.id === socket.id ? '(You)' : ''}
+                <li key={p.id} className={p.id === socket.id ? "you" : ""}>
+                  {p.name} — {scores[p.id] || 0} pts{" "}
+                  {p.id === socket.id ? "(You)" : ""}
                 </li>
               ))}
             </ul>

@@ -14,3 +14,11 @@ server/build/
 # Optional: OS generated files
 .DS_Store
 Thumbs.db
+node_modules/
+.env
+.env.*
+!.env.example
+build/
+dist/
+*.log
+*.pem
