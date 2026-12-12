@@ -4,7 +4,7 @@
   margin: 0 auto;
   padding: 20px 16px;
   box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: #222;
 }
 
@@ -128,7 +128,9 @@ canvas.disabled {
   border-radius: 8px;
   background: #fff;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .guess-form input {
@@ -152,7 +154,9 @@ canvas.disabled {
   color: #fff;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s, transform 0.15s;
+  transition:
+    background 0.2s,
+    transform 0.15s;
 }
 
 .guess-form button {
